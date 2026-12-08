@@ -24,10 +24,14 @@ dependencies {
     modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
+def nestedJars = fileTree('src/main/resources/META-INF/jars') { include '*.jar' }.files.sort { it.name }
+def jarsJson = nestedJars.collect { '{"file": "META-INF/jars/' + it.name + '"}' }.join(',\n    ')
+
 processResources {
     inputs.property "version", project.version
+    inputs.property "jars", jarsJson
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand "version": project.version, "jars": jarsJson
     }
 }
 
