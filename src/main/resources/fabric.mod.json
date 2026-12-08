@@ -6,6 +6,7 @@
   "description": "Lightweight client branding and HUD (FPS, coordinates, ping) built for mobile launchers.",
   "authors": ["Panda"],
   "license": "MIT",
+  "icon": "assets/pandaclient/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["dev.panda.client.PandaClient"],
