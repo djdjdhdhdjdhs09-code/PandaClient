@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "pandaclient",
+  "version": "${version}",
+  "name": "Panda Client",
+  "description": "Lightweight client branding and HUD (FPS, coordinates, ping) built for mobile launchers.",
+  "authors": ["Panda"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.panda.client.PandaClient"],
+    "modmenu": ["dev.panda.client.ModMenuIntegration"]
+  },
+  "mixins": ["pandaclient.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.3",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
