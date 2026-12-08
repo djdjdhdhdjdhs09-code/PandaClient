@@ -1,0 +1,16 @@
+{
+  "key.category.pandaclient.main": "Panda Client",
+  "key.pandaclient.toggle_hud": "Toggle HUD",
+  "key.pandaclient.open_config": "Open Settings",
+  "screen.pandaclient.config.title": "Panda Client Settings",
+  "pandaclient.option.hud": "HUD",
+  "pandaclient.option.badge": "Badge",
+  "pandaclient.option.fps": "FPS",
+  "pandaclient.option.coords": "Coordinates",
+  "pandaclient.option.ping": "Ping",
+  "pandaclient.option.color": "Text Color",
+  "pandaclient.option.branding": "Custom Branding",
+  "pandaclient.option.watermark": "Title Watermark",
+  "pandaclient.color.custom": "Custom",
+  "modmenu.descriptionTranslation.pandaclient": "Lightweight client branding and HUD built for mobile launchers."
+}
