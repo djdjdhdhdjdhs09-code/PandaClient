@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,9 +26,9 @@ jobs:
       - name: Build
         run: gradle build --no-daemon
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pandaclient
-          path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest build/libs/pandaclient-1.0.0.jar --title "Panda Client (latest build)" --notes "Auto build from commit ${GITHUB_SHA}" --target "${GITHUB_SHA}"
