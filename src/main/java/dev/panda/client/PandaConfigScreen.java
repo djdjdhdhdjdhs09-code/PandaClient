@@ -48,7 +48,14 @@ public class PandaConfigScreen extends Screen {
         addDrawableChild(toggle(right, top + step * 3, w, h, "pandaclient.option.watermark",
                 () -> cfg.titleWatermark, v -> cfg.titleWatermark = v));
 
-        int doneY = Math.min(this.height - 27, top + step * 4 + 12);
+        addDrawableChild(ButtonWidget.builder(Text.translatable("pandaclient.option.edit_hud"),
+                button -> {
+                    if (this.client != null) {
+                        this.client.setScreen(new HudEditorScreen(this));
+                    }
+                }).dimensions(this.width / 2 - 100, top + step * 4, 200, h).build());
+
+        int doneY = Math.min(this.height - 27, top + step * 5 + 8);
         addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> close())
                 .dimensions(this.width / 2 - 100, doneY, 200, h).build());
     }
@@ -92,7 +99,7 @@ public class PandaConfigScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 14, 0xFFFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 14, 0xFF55FF55);
     }
 
     @Override
@@ -106,4 +113,4 @@ public class PandaConfigScreen extends Screen {
             this.client.setScreen(parent);
         }
     }
-                                              }
+}
