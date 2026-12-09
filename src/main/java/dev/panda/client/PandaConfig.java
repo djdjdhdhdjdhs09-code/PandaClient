@@ -43,6 +43,11 @@ public final class PandaConfig {
     public int pingX = 4;
     public int pingY = 58;
 
+    public float badgeScale = 1.0f;
+    public float fpsScale = 1.0f;
+    public float coordsScale = 1.0f;
+    public float pingScale = 1.0f;
+
     private PandaConfig() {
     }
 
@@ -59,6 +64,10 @@ public final class PandaConfig {
         coordsY = 40;
         pingX = 4;
         pingY = 58;
+        badgeScale = 1.0f;
+        fpsScale = 1.0f;
+        coordsScale = 1.0f;
+        pingScale = 1.0f;
     }
 
     private static Path path() {
