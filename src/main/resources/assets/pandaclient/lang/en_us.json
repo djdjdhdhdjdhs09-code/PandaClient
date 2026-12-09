@@ -11,10 +11,10 @@
   "pandaclient.option.color": "Color",
   "pandaclient.option.branding": "Custom Branding",
   "pandaclient.option.watermark": "Title Watermark",
-  "pandaclient.option.edit_hud": "Edit HUD Layout (drag)",
+  "pandaclient.option.edit_hud": "Edit HUD Layout",
   "pandaclient.color.custom": "Custom",
   "pandaclient.editor.title": "Edit HUD",
-  "pandaclient.editor.hint": "Drag the widgets to move them",
+  "pandaclient.editor.hint": "Drag to move | Corner or +/- to resize",
   "pandaclient.editor.reset": "Reset",
   "modmenu.descriptionTranslation.pandaclient": "Lightweight client branding and HUD built for mobile launchers."
 }
