@@ -8,6 +8,7 @@ import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import org.joml.Matrix3x2fStack;
 
 public final class PandaHud {
     public static final int BADGE = 0;
@@ -21,6 +22,7 @@ public final class PandaHud {
 
     private static final int ACCENT_WIDTH = 2;
     private static final int BACKGROUND = 0xAA0D140D;
+    private static final String[] NAMES = {"Badge", "FPS", "Coords", "Ping"};
     private static final Text BADGE_TEXT = Text.literal("Panda Client").formatted(Formatting.BOLD);
 
     private static final Text[] TEXTS = new Text[COUNT];
@@ -33,6 +35,10 @@ public final class PandaHud {
     private static int lastPing = Integer.MIN_VALUE;
 
     private PandaHud() {
+    }
+
+    public static String name(int id) {
+        return NAMES[id];
     }
 
     public static boolean isShown(int id) {
@@ -77,23 +83,60 @@ public final class PandaHud {
         return cfg.pingY;
     }
 
+    public static float getScale(int id) {
+        PandaConfig cfg = PandaConfig.get();
+        float s;
+        if (id == BADGE) {
+            s = cfg.badgeScale;
+        } else if (id == FPS) {
+            s = cfg.fpsScale;
+        } else if (id == COORDS) {
+            s = cfg.coordsScale;
+        } else {
+            s = cfg.pingScale;
+        }
+        return s < 0.5f ? 1.0f : Math.min(s, 3.0f);
+    }
+
+    public static void setScale(int id, float scale) {
+        float s = Math.max(0.5f, Math.min(3.0f, Math.round(scale * 20.0f) / 20.0f));
+        PandaConfig cfg = PandaConfig.get();
+        if (id == BADGE) {
+            cfg.badgeScale = s;
+        } else if (id == FPS) {
+            cfg.fpsScale = s;
+        } else if (id == COORDS) {
+            cfg.coordsScale = s;
+        } else {
+            cfg.pingScale = s;
+        }
+    }
+
+    public static int getBaseWidth(int id) {
+        return Math.max(1, WIDTHS[id]);
+    }
+
+    public static int scaledWidth(int id) {
+        return Math.max(1, Math.round(WIDTHS[id] * getScale(id)));
+    }
+
+    public static int scaledHeight(int id) {
+        return Math.max(1, Math.round(HEIGHT * getScale(id)));
+    }
+
     public static int displayX(int id, MinecraftClient mc) {
-        int max = Math.max(0, mc.getWindow().getScaledWidth() - WIDTHS[id]);
+        int max = Math.max(0, mc.getWindow().getScaledWidth() - scaledWidth(id));
         return Math.max(0, Math.min(rawX(id), max));
     }
 
     public static int displayY(int id, MinecraftClient mc) {
-        int max = Math.max(0, mc.getWindow().getScaledHeight() - HEIGHT);
+        int max = Math.max(0, mc.getWindow().getScaledHeight() - scaledHeight(id));
         return Math.max(0, Math.min(rawY(id), max));
     }
 
-    public static int getWidth(int id) {
-        return WIDTHS[id];
-    }
-
     public static void setPosition(int id, int x, int y, MinecraftClient mc) {
-        int maxX = Math.max(0, mc.getWindow().getScaledWidth() - WIDTHS[id]);
-        int maxY = Math.max(0, mc.getWindow().getScaledHeight() - HEIGHT);
+        int maxX = Math.max(0, mc.getWindow().getScaledWidth() - scaledWidth(id));
+        int maxY = Math.max(0, mc.getWindow().getScaledHeight() - scaledHeight(id));
         int cx = Math.max(0, Math.min(x, maxX));
         int cy = Math.max(0, Math.min(y, maxY));
         PandaConfig cfg = PandaConfig.get();
@@ -156,16 +199,26 @@ public final class PandaHud {
 
     public static void draw(DrawContext context, TextRenderer tr, int id, Text text,
                             int x, int y, boolean highlight) {
+        float s = getScale(id);
+        Matrix3x2fStack matrices = context.getMatrices();
+        matrices.pushMatrix();
+        matrices.translate((float) x, (float) y);
+        matrices.scale(s, s);
+        drawPlain(context, tr, id, text, highlight);
+        matrices.popMatrix();
+    }
+
+    private static void drawPlain(DrawContext context, TextRenderer tr, int id, Text text, boolean highlight) {
         int w = WIDTHS[id];
         int accent = 0xFF000000 | PandaConfig.get().textColor;
-        context.fill(x, y, x + w, y + HEIGHT, BACKGROUND);
-        context.fill(x, y, x + ACCENT_WIDTH, y + HEIGHT, accent);
+        context.fill(0, 0, w, HEIGHT, BACKGROUND);
+        context.fill(0, 0, ACCENT_WIDTH, HEIGHT, accent);
         if (highlight) {
-            context.fill(x, y - 1, x + w + 1, y, accent);
-            context.fill(x, y + HEIGHT, x + w + 1, y + HEIGHT + 1, accent);
-            context.fill(x + w, y, x + w + 1, y + HEIGHT, accent);
+            context.fill(0, -1, w + 1, 0, accent);
+            context.fill(0, HEIGHT, w + 1, HEIGHT + 1, accent);
+            context.fill(w, 0, w + 1, HEIGHT, accent);
         }
-        context.drawTextWithShadow(tr, text, x + ACCENT_WIDTH + PAD, y + PAD, accent);
+        context.drawTextWithShadow(tr, text, ACCENT_WIDTH + PAD, PAD, accent);
     }
 
     public static void render(DrawContext context, RenderTickCounter tickCounter) {
