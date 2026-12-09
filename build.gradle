@@ -1,3 +1,11 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
 plugins {
     id 'fabric-loom' version "${loom_version}"
 }
@@ -24,10 +32,97 @@ dependencies {
     modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
-def nestedJars = fileTree('src/main/resources/META-INF/jars') { include '*.jar' }.files.sort { it.name }
+def nestedSrcDir = file('src/main/resources/META-INF/jars')
+def nestedJars = fileTree(nestedSrcDir) { include '*.jar' }.files.sort { it.name }
 def jarsJson = nestedJars.collect { '{"file": "META-INF/jars/' + it.name + '"}' }.join(',\n    ')
+def nestedOutDir = layout.buildDirectory.dir('nested-jars')
+
+// Copies a mod jar and tells Mod Menu that it is a child of Panda Client.
+def patchJar(File src, File dst) {
+    ZipFile zin = new ZipFile(src)
+    try {
+        ZipEntry modEntry = zin.getEntry('fabric.mod.json')
+        if (modEntry == null) {
+            Files.copy(src.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            return
+        }
+        def json = new JsonSlurper().parse(new InputStreamReader(zin.getInputStream(modEntry), 'UTF-8'))
+        def mod = (json.custom instanceof Map) ? json.custom.modmenu : null
+        def badges = (mod instanceof Map && mod.badges instanceof List) ? mod.badges : []
+        if (json.id == 'fabric-api' || json.id == 'pandaclient' || badges.contains('library')) {
+            Files.copy(src.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            return
+        }
+        if (!(json.custom instanceof Map)) {
+            json.custom = [:]
+        }
+        if (!(json.custom.modmenu instanceof Map)) {
+            json.custom.modmenu = [:]
+        }
+        json.custom.modmenu.parent = 'pandaclient'
+
+        dst.parentFile.mkdirs()
+        ZipOutputStream zout = new ZipOutputStream(new FileOutputStream(dst))
+        try {
+            Collections.list(zin.entries()).each { ZipEntry e ->
+                String name = e.name
+                String upper = name.toUpperCase()
+                boolean signature = upper.startsWith('META-INF/')
+                        && upper.indexOf('/') == upper.lastIndexOf('/')
+                        && (upper.endsWith('.SF') || upper.endsWith('.RSA')
+                        || upper.endsWith('.DSA') || upper.endsWith('.EC'))
+                if (signature) {
+                    return
+                }
+                ZipEntry ne = new ZipEntry(name)
+                if (e.time != -1) {
+                    ne.time = e.time
+                }
+                zout.putNextEntry(ne)
+                if (name == 'fabric.mod.json') {
+                    zout.write(JsonOutput.prettyPrint(JsonOutput.toJson(json)).getBytes('UTF-8'))
+                } else if (!e.isDirectory()) {
+                    InputStream input = zin.getInputStream(e)
+                    try {
+                        zout.write(input.getBytes())
+                    } finally {
+                        input.close()
+                    }
+                }
+                zout.closeEntry()
+            }
+        } finally {
+            zout.close()
+        }
+    } finally {
+        zin.close()
+    }
+}
+
+// The original jars are replaced by the patched copies below.
+sourceSets {
+    main {
+        resources {
+            exclude 'META-INF/jars/**'
+        }
+    }
+}
+
+tasks.register('prepareNestedJars') {
+    inputs.files(nestedJars)
+    outputs.dir(nestedOutDir)
+    doLast {
+        File out = nestedOutDir.get().asFile
+        out.deleteDir()
+        File jarsOut = new File(out, 'META-INF/jars')
+        jarsOut.mkdirs()
+        nestedJars.each { File src -> patchJar(src, new File(jarsOut, src.name)) }
+    }
+}
 
 processResources {
+    dependsOn tasks.named('prepareNestedJars')
+    from(nestedOutDir)
     inputs.property "version", project.version
     inputs.property "jars", jarsJson
     filesMatching("fabric.mod.json") {
