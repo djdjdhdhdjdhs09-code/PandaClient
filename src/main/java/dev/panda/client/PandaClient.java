@@ -23,18 +23,18 @@ public class PandaClient implements ClientModInitializer {
     private static final Text WATERMARK_TITLE = Text.literal("Panda Client").formatted(Formatting.BOLD);
     private static final Text WATERMARK_SUB = Text.literal("Lightweight \u2022 Mobile ready");
 
+    private static KeyBinding openMenuKey;
     private static KeyBinding toggleHudKey;
-    private static KeyBinding openConfigKey;
 
     @Override
     public void onInitializeClient() {
         PandaConfig.load();
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
+        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.pandaclient.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
         toggleHudKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.pandaclient.toggle_hud", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
-        openConfigKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.pandaclient.open_config", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+                "key.pandaclient.toggle_hud", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(PandaClient::onTick);
 
@@ -57,7 +57,7 @@ public class PandaClient implements ClientModInitializer {
             cfg.hudEnabled = !cfg.hudEnabled;
             PandaConfig.save();
         }
-        while (openConfigKey.wasPressed()) {
+        while (openMenuKey.wasPressed()) {
             client.setScreen(new PandaConfigScreen(client.currentScreen));
         }
     }
