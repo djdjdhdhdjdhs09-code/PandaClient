@@ -1,16 +1,20 @@
 {
   "key.category.pandaclient.main": "Panda Client",
+  "key.pandaclient.open_menu": "Open Panda Menu",
   "key.pandaclient.toggle_hud": "Toggle HUD",
-  "key.pandaclient.open_config": "Open Settings",
-  "screen.pandaclient.config.title": "Panda Client Settings",
+  "screen.pandaclient.config.title": "Panda Client",
   "pandaclient.option.hud": "HUD",
   "pandaclient.option.badge": "Badge",
   "pandaclient.option.fps": "FPS",
   "pandaclient.option.coords": "Coordinates",
   "pandaclient.option.ping": "Ping",
-  "pandaclient.option.color": "Text Color",
+  "pandaclient.option.color": "Color",
   "pandaclient.option.branding": "Custom Branding",
   "pandaclient.option.watermark": "Title Watermark",
+  "pandaclient.option.edit_hud": "Edit HUD Layout (drag)",
   "pandaclient.color.custom": "Custom",
+  "pandaclient.editor.title": "Edit HUD",
+  "pandaclient.editor.hint": "Drag the widgets to move them",
+  "pandaclient.editor.reset": "Reset",
   "modmenu.descriptionTranslation.pandaclient": "Lightweight client branding and HUD built for mobile launchers."
 }
